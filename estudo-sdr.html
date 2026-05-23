@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SDR Study">
+<meta name="theme-color" content="#0f1117">
+<title>SDR Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #181c27;
+  --bg3: #1e2330;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #eeeef0;
+  --text2: #8a8fa8;
+  --text3: #555a70;
+  --green: #22c98a;
+  --green-bg: rgba(34,201,138,0.12);
+  --blue: #5b8dee;
+  --blue-bg: rgba(91,141,238,0.12);
+  --amber: #f0a443;
+  --amber-bg: rgba(240,164,67,0.1);
+  --purple: #a78bfa;
+  --purple-bg: rgba(167,139,250,0.1);
+  --coral: #f07060;
+  --coral-bg: rgba(240,112,96,0.1);
+  --radius: 14px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; overflow-x: hidden; }
+
+/* SCREENS */
+.screen { display: none; min-height: 100vh; padding: env(safe-area-inset-top, 20px) 0 env(safe-area-inset-bottom, 20px); }
+.screen.active { display: block; }
+
+/* NAV */
+.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg2); border-top: 1px solid var(--border); display: flex; padding-bottom: env(safe-area-inset-bottom, 0); z-index: 100; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 0; border: none; background: transparent; color: var(--text3); font-family: 'DM Sans', sans-serif; font-size: 10px; cursor: pointer; transition: color 0.2s; }
+.nav-btn.active { color: var(--green); }
+.nav-icon { font-size: 20px; line-height: 1; }
+
+.page-wrap { padding: 0 20px 90px; padding-top: max(env(safe-area-inset-top, 0px), 20px); }
+
+/* HEADER */
+.page-header { padding: 24px 20px 0; }
+.page-eyebrow { font-size: 11px; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; margin-bottom: 4px; }
+.page-title { font-size: 26px; font-weight: 500; color: var(--text); }
+.page-sub { font-size: 14px; color: var(--text2); margin-top: 4px; }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 12px; }
+.card-sm { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 8px; }
+
+/* MODE SELECTOR */
+.mode-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 20px 0 16px; }
+.mode-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 8px; text-align: center; cursor: pointer; transition: all 0.2s; }
+.mode-card .mode-icon { font-size: 22px; margin-bottom: 6px; }
+.mode-card .mode-name { font-size: 11px; color: var(--text2); line-height: 1.3; }
+.mode-card.active-manha { border-color: var(--amber); background: var(--amber-bg); }
+.mode-card.active-manha .mode-name { color: var(--amber); }
+.mode-card.active-antes  { border-color: var(--green); background: var(--green-bg); }
+.mode-card.active-antes  .mode-name { color: var(--green); }
+.mode-card.active-depois { border-color: var(--purple); background: var(--purple-bg); }
+.mode-card.active-depois .mode-name { color: var(--purple); }
+
+/* RING */
+.ring-wrap { display: flex; flex-direction: column; align-items: center; padding: 8px 0 20px; }
+.ring-val { font-size: 38px; font-weight: 300; color: var(--text); margin-top: -4px; }
+.ring-lbl { font-size: 12px; color: var(--text3); }
+
+/* SLOT LABELS */
+.slot-label { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; }
+.slot-pill { font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.04em; }
+.pill-manha  { background: var(--amber-bg); color: var(--amber); }
+.pill-almoco { background: var(--green-bg); color: var(--green); }
+.pill-noite  { background: var(--purple-bg); color: var(--purple); }
+.pill-sempre { background: var(--bg3); color: var(--text3); border: 1px solid var(--border); }
+.slot-time { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* CHECK ITEMS */
+.check-item { display: flex; align-items: flex-start; gap: 14px; padding: 16px; background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; cursor: pointer; transition: all 0.15s; user-select: none; }
+.check-item:active { transform: scale(0.98); }
+.check-item.done { opacity: 0.45; }
+.check-circ { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.2s; }
+.check-circ.done { background: var(--green); border-color: var(--green); }
+.check-circ svg { display: none; }
+.check-circ.done svg { display: block; }
+.check-body { flex: 1; }
+.check-title { font-size: 14px; color: var(--text); line-height: 1.4; }
+.check-sub { font-size: 12px; color: var(--text3); margin-top: 3px; }
+.check-item.done .check-title { text-decoration: line-through; }
+.check-mins { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); margin-top: 4px; }
+
+/* TIP BANNER */
+.tip-banner { border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 12px; border-left: 3px solid; }
+.tip-banner.amber { background: var(--amber-bg); border-color: var(--amber); }
+.tip-banner.green { background: var(--green-bg); border-color: var(--green); }
+.tip-banner.purple { background: var(--purple-bg); border-color: var(--purple); }
+.tip-title { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+.tip-banner.amber .tip-title { color: var(--amber); }
+.tip-banner.green .tip-title  { color: var(--green); }
+.tip-banner.purple .tip-title { color: var(--purple); }
+.tip-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+/* STATS */
+.stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 16px 0; }
+.stat-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px 10px; text-align: center; }
+.stat-val { font-size: 22px; font-weight: 500; color: var(--text); }
+.stat-lbl { font-size: 10px; color: var(--text3); margin-top: 3px; letter-spacing: 0.03em; }
+
+/* STREAK */
+.streak-row { display: flex; justify-content: space-between; margin: 4px 0 20px; }
+.streak-day { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.streak-dot { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2); display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text3); font-family: 'DM Mono'; }
+.streak-dot.hit { background: var(--green); border-color: var(--green); color: #fff; }
+.streak-dot.today { border-color: var(--blue); color: var(--blue); }
+.streak-lbl { font-size: 9px; color: var(--text3); letter-spacing: 0.04em; }
+
+/* PLAN SCREEN */
+.phase-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.phase-badge { font-size: 10px; font-weight: 500; padding: 3px 10px; border-radius: 20px; }
+.week-indicator { font-size: 11px; color: var(--text3); margin-left: auto; font-family: 'DM Mono'; }
+.course-row { padding: 12px 0; border-top: 1px solid var(--border); }
+.course-row:first-child { border-top: none; }
+.course-plat { font-size: 10px; font-weight: 500; padding: 2px 8px; border-radius: 4px; display: inline-block; margin-bottom: 5px; }
+.plat-coursera { background: var(--blue-bg); color: var(--blue); }
+.plat-hubspot  { background: var(--coral-bg); color: var(--coral); }
+.plat-datacamp { background: var(--green-bg); color: var(--green); }
+.plat-google   { background: var(--amber-bg); color: var(--amber); }
+.course-name { font-size: 13px; color: var(--text); line-height: 1.4; }
+.course-desc { font-size: 11px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+.cert-tag { font-size: 10px; background: var(--green-bg); color: var(--green); padding: 1px 7px; border-radius: 3px; margin-left: 6px; }
+
+/* TIPS SCREEN */
+.tip-card-big { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 10px; border-left: 3px solid; }
+.tip-card-big.amber { border-left-color: var(--amber); }
+.tip-card-big.green { border-left-color: var(--green); }
+.tip-card-big.blue  { border-left-color: var(--blue); }
+.tip-card-big.purple { border-left-color: var(--purple); }
+.tip-card-big.coral { border-left-color: var(--coral); }
+.tip-card-big .tip-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.tip-card-big .tip-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+/* RESET */
+.reset-btn { width: 100%; padding: 14px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text3); font-family: 'DM Sans'; font-size: 13px; cursor: pointer; margin-top: 8px; }
+.reset-btn:active { background: var(--bg3); }
+
+.section-eyebrow { font-size: 10px; letter-spacing: 0.08em; color: var(--text3); text-transform: uppercase; margin-bottom: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+
+<!-- TODAY SCREEN -->
+<div class="screen active" id="screen-today">
+  <div class="page-header">
+    <div class="page-eyebrow" id="today-eyebrow">carregando...</div>
+    <div class="page-title">Meu dia</div>
+    <div class="page-sub" id="today-sub">Escolhe o modo e vai.</div>
+  </div>
+  <div class="page-wrap" style="padding-top:16px;">
+
+    <div class="mode-grid">
+      <div class="mode-card" id="mc-manha" onclick="setMode('manha')">
+        <div class="mode-icon">🌅</div>
+        <div class="mode-name">Acordei cedo</div>
+      </div>
+      <div class="mode-card" id="mc-antes" onclick="setMode('antes')">
+        <div class="mode-icon">⚡</div>
+        <div class="mode-name">Antes do treino</div>
+      </div>
+      <div class="mode-card" id="mc-depois" onclick="setMode('depois')">
+        <div class="mode-icon">🌙</div>
+        <div class="mode-name">Depois do treino</div>
+      </div>
+    </div>
+
+    <div class="ring-wrap">
+      <svg width="130" height="130" viewBox="0 0 130 130">
+        <circle cx="65" cy="65" r="52" fill="none" stroke="#1e2330" stroke-width="10"/>
+        <circle id="ring-arc" cx="65" cy="65" r="52" fill="none" stroke="#22c98a" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" transform="rotate(-90 65 65)" style="transition:stroke-dashoffset 0.5s cubic-bezier(0.4,0,0.2,1)"/>
+      </svg>
+      <div style="margin-top:-74px; text-align:center; padding-bottom:20px;">
+        <div class="ring-val" id="ring-pct">0%</div>
+        <div class="ring-lbl" id="ring-lbl">0 de 0 tarefas</div>
+      </div>
+    </div>
+
+    <div id="checklist-wrap">
+      <div style="text-align:center;color:var(--text3);font-size:13px;padding:20px 0;">Seleciona o modo do dia acima ↑</div>
+    </div>
+
+    <button class="reset-btn" onclick="resetDay()">↺ Reiniciar checklist de hoje</button>
+  </div>
+</div>
+
+<!-- PROGRESS SCREEN -->
+<div class="screen" id="screen-progress">
+  <div class="page-header">
+    <div class="page-eyebrow">Semana atual</div>
+    <div class="page-title">Progresso</div>
+  </div>
+  <div class="page-wrap" style="padding-top:20px;">
+    <div class="stat-row">
+      <div class="stat-box"><div class="stat-val" id="s-dias">0</div><div class="stat-lbl">dias feitos</div></div>
+      <div class="stat-box"><div class="stat-val" id="s-horas">0h</div><div class="stat-lbl">estudadas</div></div>
+      <div class="stat-box"><div class="stat-val" id="s-streak">0</div><div class="stat-lbl">sequência</div></div>
+    </div>
+
+    <div class="section-eyebrow">Esta semana</div>
+    <div class="streak-row" id="streak-row"></div>
+
+    <div class="section-eyebrow">Curso atual</div>
+    <div class="card" id="current-course-card">
+      <div style="font-size:13px;color:var(--text2);">Selecione seu modo de hoje para ver o curso recomendado.</div>
+    </div>
+
+    <div class="section-eyebrow">Meta da semana</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="font-size:13px;color:var(--text2);">Minutos de estudo</span>
+        <span style="font-size:13px;font-family:'DM Mono';color:var(--green)" id="goal-label">0 / 600 min</span>
+      </div>
+      <div style="height:6px;background:var(--bg3);border-radius:3px;">
+        <div id="goal-bar" style="height:6px;border-radius:3px;background:var(--green);width:0%;transition:width 0.4s;"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:8px;">Meta: 10h/semana (~600 min)</div>
+    </div>
+  </div>
+</div>
+
+<!-- PLAN SCREEN -->
+<div class="screen" id="screen-plan">
+  <div class="page-header">
+    <div class="page-eyebrow">14 semanas</div>
+    <div class="page-title">Plano de estudos</div>
+  </div>
+  <div class="page-wrap" style="padding-top:20px;">
+
+    <div class="card">
+      <div class="phase-header">
+        <span class="phase-badge" style="background:var(--blue-bg);color:var(--blue);">Fase 1</span>
+        <span style="font-size:14px;font-weight:500;">Vendas e negociação</span>
+        <span class="week-indicator">sem 1–4</span>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-coursera">Coursera</span>
+        <div class="course-name">Successful Negotiation — Univ. Michigan</div>
+        <div class="course-desc">BATNA, persuasão, estrutura de negociação. Começa aqui.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-coursera">Coursera</span>
+        <div class="course-name">Sales Training: Practical Sales Techniques</div>
+        <div class="course-desc">Ciclo de vendas, prospecção e qualificação.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">Inbound Sales Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">O mais pedido em vagas SDR no Brasil. ~3h.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">Sales Enablement Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Alinhamento marketing + vendas, playbooks.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="phase-header">
+        <span class="phase-badge" style="background:var(--green-bg);color:var(--green);">Fase 2</span>
+        <span style="font-size:14px;font-weight:500;">CRM e dados</span>
+        <span class="week-indicator">sem 5–8</span>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-datacamp">DataCamp</span>
+        <div class="course-name">Introduction to SQL</div>
+        <div class="course-desc">SDRs com SQL são raros e valorizados.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-datacamp">DataCamp</span>
+        <div class="course-name">Understanding Data Science</div>
+        <div class="course-desc">CAC, LTV, funil — vocabulário de revenue.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">HubSpot CRM Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Exigido explicitamente em muitas vagas. ~4h.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">Email Marketing Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Cadências de e-mail — coração da rotina SDR.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="phase-header">
+        <span class="phase-badge" style="background:var(--coral-bg);color:var(--coral);">Fase 3</span>
+        <span style="font-size:14px;font-weight:500;">Growth mindset</span>
+        <span class="week-indicator">sem 9–12</span>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-coursera">Coursera</span>
+        <div class="course-name">Digital Marketing Specialization (mód. 1–2)</div>
+        <div class="course-desc">Funil, SEO, canais de aquisição.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-datacamp">DataCamp</span>
+        <div class="course-name">Marketing Analytics in Python (intro)</div>
+        <div class="course-desc">Base para crescer de SDR para growth.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-google">Google</span>
+        <div class="course-name">Google Analytics 4 Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Padrão de mercado. Gratuito no Skillshop.</div>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">Content Marketing Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Estratégia de conteúdo ligada ao funil.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="phase-header">
+        <span class="phase-badge" style="background:var(--amber-bg);color:var(--amber);">Fase 4</span>
+        <span style="font-size:14px;font-weight:500;">Presença e busca ativa</span>
+        <span class="week-indicator">sem 13–14</span>
+      </div>
+      <div class="course-row">
+        <span class="course-plat plat-hubspot">HubSpot</span>
+        <div class="course-name">Frictionless Sales Certification <span class="cert-tag">certificado</span></div>
+        <div class="course-desc">Vendas centrada no cliente — peso alto em SaaS.</div>
+      </div>
+      <div class="course-row" style="border-top:1px solid var(--border);padding-top:12px;margin-top:4px;">
+        <div style="font-size:12px;color:var(--text3);line-height:1.6;">Otimizar LinkedIn · Aplicar para vagas · Praticar entrevistas · 6–7 certificados no currículo</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TIPS SCREEN -->
+<div class="screen" id="screen-tips">
+  <div class="page-header">
+    <div class="page-eyebrow">Anti-procrastinação</div>
+    <div class="page-title">Dicas</div>
+  </div>
+  <div class="page-wrap" style="padding-top:20px;">
+    <div class="tip-card-big amber">
+      <div class="tip-title">Decide o modo pela manhã, não na hora</div>
+      <div class="tip-text">Na hora de sentar para estudar você vai estar cansado e vai sempre achar que "depois é melhor". Decide antes de sair de casa — e cumpre.</div>
+    </div>
+    <div class="tip-card-big green">
+      <div class="tip-title">Ambiente pronto antes de começar</div>
+      <div class="tip-text">Notebook aberto na aula, fone na mesa, água do lado. Quando você senta, só aperta play. Sem atrito = sem desculpa.</div>
+    </div>
+    <div class="tip-card-big blue">
+      <div class="tip-title">Uma meta por sessão, escrita antes</div>
+      <div class="tip-text">Antes de abrir o curso escreve: "hoje termino a aula X". Não "estudar vendas". Específico. Quando terminar, fecha o notebook.</div>
+    </div>
+    <div class="tip-card-big purple">
+      <div class="tip-title">Regra dos 2 minutos</div>
+      <div class="tip-text">Não "vou estudar agora". Diz: "vou abrir o curso por 2 minutos." O cérebro aceita isso. Depois de 2 minutos você já está dentro.</div>
+    </div>
+    <div class="tip-card-big amber">
+      <div class="tip-title">O treino é seu aliado</div>
+      <div class="tip-text">O deadline natural do treino cria urgência real. Antes: foca porque tem hora pra acabar. Depois: treino reseta a cabeça.</div>
+    </div>
+    <div class="tip-card-big coral">
+      <div class="tip-title">Dia ruim = 10 minutos, não zero</div>
+      <div class="tip-text">Não conseguiu o bloco todo? Faz 10 minutos. A consistência de não perder nenhum dia vale mais do que sessões perfeitas.</div>
+    </div>
+    <div class="tip-card-big green">
+      <div class="tip-title">Almoço é slot de verdade</div>
+      <div class="tip-text">25 minutos de aula em vídeo no celular com fone enquanto come é legítimo. Não subestime — são ~2h a mais por semana.</div>
+    </div>
+    <div class="tip-card-big blue">
+      <div class="tip-title">Modo depois: limite duro às 22h45</div>
+      <div class="tip-text">Estudar tarde funciona — mas só se você dormir bem. Retenção acontece no sono. Passou das 22h45, fecha e dorme.</div>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-today" onclick="showScreen('today')">
+    <span class="nav-icon">◎</span>Hoje
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="showScreen('progress')">
+    <span class="nav-icon">↗</span>Progresso
+  </button>
+  <button class="nav-btn" id="nav-plan" onclick="showScreen('plan')">
+    <span class="nav-icon">≡</span>Plano
+  </button>
+  <button class="nav-btn" id="nav-tips" onclick="showScreen('tips')">
+    <span class="nav-icon">✦</span>Dicas
+  </button>
+</nav>
+
+<script>
+const DAYS_PT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const today = new Date();
+const todayKey = today.toISOString().slice(0,10);
+const SKEY = 'sdrstudy_' + todayKey;
+const WKEY = 'sdrstudy_week';
+const MKEY = 'sdrstudy_mode_' + todayKey;
+
+let state = { mode: null, checks: {} };
+let weekData = {};
+
+const MODES_CFG = {
+  manha: {
+    color: 'amber', tip: { cls:'amber', title:'Modo acordei cedo', text:'Você tem ~1h manhã + 25 min almoço = quase 2h antes de chegar no treino. Melhor dia da semana.' },
+    slots: [
+      { pill:'pill-manha', label:'Manhã', time:'06h00 – 07h00', items:[
+        {id:'m1',title:'Bloco 1 — 45 min',sub:'Conteúdo novo do curso',mins:45},
+        {id:'m2',title:'Bloco 2 — 15 min',sub:'Revisão do dia anterior',mins:15},
+      ]},
+      { pill:'pill-almoco', label:'Almoço', time:'12h00 – 12h30', items:[
+        {id:'a1',title:'Almoço — 25 min',sub:'Aula no celular com fone',mins:25},
+      ]},
+      { pill:'pill-noite', label:'Noite', time:'21h15 – 21h45', items:[
+        {id:'n1',title:'Revisão noturna — 30 min',sub:'Exercícios ou resumo',mins:30},
+      ]},
+      { pill:'pill-sempre', label:'Sempre', time:'', items:[
+        {id:'f1',title:'Não abri nenhum curso novo',sub:'Um curso por vez — regra de ouro',mins:0},
+        {id:'f2',title:'Anotei 1 coisa que aprendi',sub:'30 segundos, qualquer lugar',mins:0},
+      ]},
+    ],
+    course:'Negotiation: Univ. Michigan (Coursera)'
+  },
+  antes: {
+    color: 'green', tip:{ cls:'green', title:'Modo antes do treino', text:'O treino às 19h30 vira seu deadline natural. Use essa urgência para focar.' },
+    slots:[
+      { pill:'pill-almoco', label:'Almoço', time:'12h00 – 12h30', items:[
+        {id:'a1',title:'Almoço — 25 min',sub:'Aula no celular com fone',mins:25},
+      ]},
+      { pill:'pill-manha', label:'Tarde', time:'17h45 – 19h15', items:[
+        {id:'b1',title:'Bloco 1 — 45 min',sub:'Conteúdo novo do curso',mins:45},
+        {id:'b2',title:'Bloco 2 — 30 min',sub:'Exercícios ou revisão',mins:30},
+      ]},
+      { pill:'pill-sempre', label:'Sempre', time:'', items:[
+        {id:'f1',title:'Não abri nenhum curso novo',sub:'Um curso por vez',mins:0},
+        {id:'f2',title:'Anotei 1 coisa que aprendi',sub:'30 segundos, qualquer lugar',mins:0},
+      ]},
+    ],
+    course:'Inbound Sales Cert. (HubSpot Academy)'
+  },
+  depois: {
+    color: 'purple', tip:{ cls:'purple', title:'Modo depois do treino', text:'Treino reseta a cabeça. Mas fecha tudo às 22h45 — dormir bem é parte do plano.' },
+    slots:[
+      { pill:'pill-almoco', label:'Almoço', time:'12h00 – 12h30', items:[
+        {id:'a1',title:'Almoço — 25 min',sub:'Aula no celular com fone',mins:25},
+      ]},
+      { pill:'pill-noite', label:'Noite', time:'21h15 – 22h45', items:[
+        {id:'d1',title:'Bloco 1 — 45 min',sub:'Conteúdo novo do curso',mins:45},
+        {id:'d2',title:'Bloco 2 — 30 min',sub:'Exercícios ou revisão',mins:30},
+      ]},
+      { pill:'pill-sempre', label:'Sempre', time:'', items:[
+        {id:'f1',title:'Não abri nenhum curso novo',sub:'Um curso por vez',mins:0},
+        {id:'f2',title:'Anotei 1 coisa que aprendi',sub:'30 segundos, qualquer lugar',mins:0},
+      ]},
+    ],
+    course:'HubSpot CRM Certification'
+  }
+};
+
+function saveState() {
+  try { localStorage.setItem(SKEY, JSON.stringify(state)); } catch(e){}
+  try {
+    const done = Object.values(state.checks).filter(Boolean).length;
+    const mins = calcMins();
+    if(done > 0) { weekData[todayKey] = { done, mins }; localStorage.setItem(WKEY, JSON.stringify(weekData)); }
+  } catch(e){}
+}
+
+function loadState() {
+  try { const r = localStorage.getItem(SKEY); if(r) state = JSON.parse(r); } catch(e){}
+  try { const r = localStorage.getItem(WKEY); if(r) weekData = JSON.parse(r); } catch(e){}
+  const days = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  document.getElementById('today-eyebrow').textContent = days[today.getDay()] + ', ' + today.getDate() + '/' + (today.getMonth()+1);
+  if(state.mode) { renderMode(state.mode); highlightModeBtn(state.mode); }
+  updateRing();
+}
+
+function showScreen(s) {
+  document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('screen-'+s).classList.add('active');
+  document.getElementById('nav-'+s).classList.add('active');
+  if(s==='progress') renderProgress();
+}
+
+function setMode(m) {
+  state.mode = m; state.checks = {};
+  saveState(); highlightModeBtn(m); renderMode(m); updateRing();
+}
+
+function highlightModeBtn(m) {
+  ['manha','antes','depois'].forEach(x => {
+    document.getElementById('mc-'+x).className = 'mode-card' + (x===m?' active-'+x:'');
+  });
+}
+
+function renderMode(m) {
+  const cfg = MODES_CFG[m];
+  const wrap = document.getElementById('checklist-wrap');
+  wrap.innerHTML = '';
+  const tip = document.createElement('div');
+  tip.className = 'tip-banner ' + cfg.tip.cls;
+  tip.innerHTML = `<div class="tip-title">${cfg.tip.title}</div><div class="tip-text">${cfg.tip.text}</div>`;
+  wrap.appendChild(tip);
+  cfg.slots.forEach(slot => {
+    const hdr = document.createElement('div');
+    hdr.className = 'slot-label';
+    hdr.innerHTML = `<span class="slot-pill ${slot.pill}">${slot.label}</span>${slot.time?`<span class="slot-time">${slot.time}</span>`:''}`;
+    wrap.appendChild(hdr);
+    slot.items.forEach(item => {
+      const el = document.createElement('div');
+      const isDone = !!state.checks[item.id];
+      el.className = 'check-item' + (isDone?' done':'');
+      el.innerHTML = `<div class="check-circ${isDone?' done':''}"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><polyline points="2,6 5,9 10,3" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="check-body"><div class="check-title">${item.title}</div><div class="check-sub">${item.sub}</div>${item.mins?`<div class="check-mins">${item.mins} min</div>`:''}</div>`;
+      el.onclick = () => toggleItem(el, item.id);
+      wrap.appendChild(el);
+    });
+  });
+}
+
+function toggleItem(el, id) {
+  state.checks[id] = !state.checks[id];
+  const done = state.checks[id];
+  const circ = el.querySelector('.check-circ');
+  circ.classList.toggle('done', done);
+  el.classList.toggle('done', done);
+  saveState(); updateRing();
+}
+
+function calcMins() {
+  if(!state.mode) return 0;
+  let mins = 0;
+  MODES_CFG[state.mode].slots.forEach(slot => slot.items.forEach(item => { if(state.checks[item.id] && item.mins) mins += item.mins; }));
+  return mins;
+}
+
+function updateRing() {
+  const items = document.querySelectorAll('.check-item');
+  const total = items.length;
+  const checked = document.querySelectorAll('.check-item.done').length;
+  const pct = total > 0 ? Math.round(checked/total*100) : 0;
+  document.getElementById('ring-arc').style.strokeDashoffset = 327 - (327*pct/100);
+  document.getElementById('ring-pct').textContent = pct + '%';
+  document.getElementById('ring-lbl').textContent = checked + ' de ' + total + ' tarefas';
+  const mins = calcMins();
+  document.getElementById('today-sub').textContent = mins > 0 ? mins + ' min estudados hoje' : 'Escolhe o modo e vai.';
+}
+
+function renderProgress() {
+  const bar = document.getElementById('streak-row');
+  bar.innerHTML = '';
+  let totalDays = 0, totalMins = 0, streak = 0;
+  for(let i=6;i>=0;i--) {
+    const d = new Date(today); d.setDate(d.getDate()-i);
+    const k = d.toISOString().slice(0,10);
+    const data = weekData[k] || (i===0 && state.mode ? {done:Object.values(state.checks).filter(Boolean).length, mins:calcMins()} : null);
+    const hit = data && data.done > 0;
+    const isToday = i===0;
+    const div = document.createElement('div');
+    div.className='streak-day';
+    div.innerHTML=`<div class="streak-dot${hit?' hit':''}${isToday&&!hit?' today':''}">${hit?'✓':DAYS_PT[d.getDay()].slice(0,1)}</div><div class="streak-lbl">${DAYS_PT[d.getDay()]}</div>`;
+    bar.appendChild(div);
+    if(hit){ totalDays++; totalMins += data.mins||0; if(i<=streak||streak===0) streak++; }
+  }
+  const todayMins = calcMins();
+  if(state.mode && todayMins>0) totalMins = Math.max(totalMins, todayMins);
+  document.getElementById('s-dias').textContent = totalDays;
+  document.getElementById('s-horas').textContent = Math.round(totalMins/60*10)/10 + 'h';
+  document.getElementById('s-streak').textContent = streak;
+  const goalPct = Math.min(100, Math.round(totalMins/600*100));
+  document.getElementById('goal-bar').style.width = goalPct + '%';
+  document.getElementById('goal-label').textContent = totalMins + ' / 600 min';
+  if(state.mode) {
+    document.getElementById('current-course-card').innerHTML = `<div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.06em;">Estudando agora</div><div style="font-size:15px;color:var(--text);">${MODES_CFG[state.mode].course}</div>`;
+  }
+}
+
+function resetDay() {
+  state.checks = {};
+  saveState();
+  if(state.mode) renderMode(state.mode);
+  updateRing();
+}
+
+loadState();
+</script>
+</body>
+</html>
